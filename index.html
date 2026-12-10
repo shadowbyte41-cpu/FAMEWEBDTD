@@ -4,376 +4,405 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f0f0f">
-<title>FAMEWEB</title>
+<meta name="theme-color" content="#101010">
+<title>FAMEDTD | Creator Studio</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#0f0f0f;
-  --panel:#191919;
-  --text:#fff;
-  --muted:#aaa;
-  --accent:#ff3155;
+:root{
+  --bg:#101010;--panel:#191919;--panel2:#222;
+  --text:#fff;--muted:#aaa;--accent:#ff3155;
+  --border:#303030;
 }
-* {box-sizing:border-box}
-body {
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--accent);color:white;font-weight:bold}
+button.secondary{background:#333}
+header{height:65px;background:#181818;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;color:var(--accent)}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+nav{width:220px;padding:18px 12px;border-right:1px solid var(--border);flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:#ddd;margin-bottom:7px}
+nav button.active,nav button:hover{background:#303030;color:white}
+main{padding:24px;width:100%;max-width:1300px;margin:auto}
+.panel{background:var(--panel);padding:19px;border:1px solid var(--border);border-radius:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.metric{background:var(--panel2);padding:18px;border-radius:10px}
+.metric strong{font-size:27px;display:block;margin-top:12px}
+.muted{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;padding:12px;background:#252525;border:1px solid #444;border-radius:8px;color:white;margin:7px 0 14px}
+textarea{min-height:90px}
+label{font-size:13px;color:#ccc}
+.hidden{display:none!important}
+.tab{display:none}.tab.active{display:block}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:13px}
+.progress{height:10px;background:#333;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--accent);width:0%}
+.banner{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#333}
+@media(max-width:700px){
+ .layout{display:block}nav{width:100%;display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--border);padding:8px}
+ nav button{white-space:nowrap;width:auto;margin:0 4px}
+ main{padding:12px}
 }
-header {
-  height:65px;background:#151515;display:flex;
-  align-items:center;justify-content:space-between;
-  padding:0 20px;position:sticky;top:0;z-index:5;
-  border-bottom:1px solid #292929;
-}
-.logo {font-size:25px;font-weight:900;color:var(--accent)}
-button {
-  border:0;border-radius:8px;padding:11px 16px;
-  background:var(--accent);color:white;cursor:pointer;
-  font-weight:bold;
-}
-button.secondary {background:#303030}
-main {max-width:1000px;margin:auto;padding:22px}
-.panel {
-  background:var(--panel);padding:20px;
-  border-radius:12px;margin-bottom:20px;
-}
-input,textarea {
-  width:100%;padding:13px;margin:7px 0 14px;
-  background:#252525;border:1px solid #444;
-  border-radius:8px;color:white;
-}
-textarea {min-height:100px;resize:vertical}
-label {font-size:13px;color:#ccc}
-.hidden {display:none!important}
-.banner {
-  width:100%;height:190px;object-fit:cover;
-  background:#292929;border-radius:12px;
-}
-.profile-row {display:flex;align-items:center;gap:15px;margin:20px 0}
-.avatar {
-  width:85px;height:85px;border-radius:50%;
-  object-fit:cover;background:#333;
-}
-.muted {color:var(--muted)}
-.tags {display:flex;gap:8px;flex-wrap:wrap}
-.tag {background:#303030;padding:7px 12px;border-radius:20px;font-size:13px}
-.social a {color:#ff5873;margin-right:14px;text-decoration:none}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">FAMEWEB</div>
-  <div>
-    <button id="loginOpen">Login</button>
-    <button id="logoutBtn" class="secondary hidden">Logout</button>
-  </div>
+ <div class="logo">FAMEDTD</div>
+ <div>
+  <span id="userLabel" class="muted"></span>
+  <button id="logoutBtn" class="secondary hidden">Logout</button>
+ </div>
 </header>
 
+<section id="auth" class="panel" style="max-width:430px;margin:40px auto">
+ <h2>Creator Studio Login</h2>
+ <label>Email</label><input id="email" type="email" placeholder="Email">
+ <label>Password</label><input id="password" type="password" placeholder="Password">
+ <button id="loginBtn">Login</button>
+ <button id="signupBtn" class="secondary">Create Account</button>
+ <p id="authMsg" class="muted"></p>
+</section>
+
+<div id="app" class="layout hidden">
+<nav>
+ <button class="active" data-tab="dashboard">Dashboard</button>
+ <button data-tab="analytics">Analytics</button>
+ <button data-tab="videos">Content</button>
+ <button data-tab="customize">Channel Customization</button>
+ <button data-tab="monetization">Monetization</button>
+</nav>
+
 <main>
-  <section id="authPanel" class="panel">
-    <h2>Welcome to FAMEWEB</h2>
-    <label>Email</label>
-    <input id="email" type="email" placeholder="Enter your email">
-    <label>Password</label>
-    <input id="password" type="password" placeholder="Enter password">
-    <button id="signupBtn">Create Account</button>
-    <button id="signinBtn" class="secondary">Login</button>
-    <p id="authMessage" class="muted"></p>
-  </section>
+<section id="dashboard" class="tab active">
+ <h2>Channel Dashboard</h2>
+ <p class="muted">Your creator overview</p>
+ <div class="grid">
+  <div class="metric">Total Views<strong id="totalViews">0</strong></div>
+  <div class="metric">Followers<strong id="totalFollowers">0</strong></div>
+  <div class="metric">Videos<strong id="totalVideos">0</strong></div>
+  <div class="metric">Likes<strong id="totalLikes">0</strong></div>
+ </div>
+ <div class="panel" style="margin-top:18px">
+  <h3>Recent Videos</h3>
+  <div id="recentVideos" class="muted">No videos found.</div>
+ </div>
+</section>
 
-  <section id="profilePanel" class="panel hidden">
-    <h2>Edit Your Channel</h2>
-    <label>Username</label>
-    <input id="username" placeholder="Your username">
+<section id="analytics" class="tab">
+ <h2>Channel Analytics</h2>
+ <div class="grid">
+  <div class="metric">Total Views<strong id="analyticsViews">0</strong></div>
+  <div class="metric">Total Followers<strong id="analyticsFollowers">0</strong></div>
+  <div class="metric">Total Likes<strong id="analyticsLikes">0</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Video Performance</h3>
+  <div id="analyticsList" class="muted">Analytics will appear here.</div>
+  <p class="muted">Historical daily/weekly charts require timestamped view-event data.</p>
+ </div>
+</section>
 
-    <label>Full name</label>
-    <input id="fullName" placeholder="Your channel name">
+<section id="videos" class="tab">
+ <h2>Content Management</h2>
+ <div class="panel">
+  <h3>Upload Video</h3>
+  <label>Video title</label><input id="videoTitle" placeholder="Video title">
+  <label>Description</label><textarea id="videoDescription"></textarea>
+  <label>Video URL</label><input id="videoUrl" placeholder="Public video URL or storage URL">
+  <label>Thumbnail URL</label><input id="thumbnailUrl" placeholder="Thumbnail URL">
+  <label>Tags</label><input id="videoTags" placeholder="Gaming, Minecraft">
+  <label>Visibility</label>
+  <select id="videoVisibility">
+   <option value="public">Public</option>
+   <option value="unlisted">Unlisted</option>
+   <option value="private">Private</option>
+  </select>
+  <button id="uploadVideoBtn">Save Video</button>
+  <p id="uploadMsg" class="muted"></p>
+ </div>
+ <div class="panel">
+  <h3>Your Videos</h3>
+  <div id="videoList" class="muted">Loading videos...</div>
+ </div>
+</section>
 
-    <label>Profile picture</label>
-    <input id="avatarFile" type="file" accept="image/*">
+<section id="customize" class="tab">
+ <h2>Channel Customization</h2>
+ <div class="panel">
+  <img id="previewBanner" class="banner" alt="Channel banner">
+  <h3>Channel Information</h3>
+  <label>Channel username</label><input id="channelUsername">
+  <label>Channel name</label><input id="channelName">
+  <label>Avatar URL</label><input id="avatarUrl" placeholder="Image URL">
+  <label>Banner URL</label><input id="bannerUrl" placeholder="Image URL">
+  <label>Channel description</label><textarea id="channelDescription"></textarea>
+  <label>Channel keywords (comma separated)</label><input id="channelKeywords">
+  <label>Instagram URL</label><input id="instagram">
+  <label>YouTube URL</label><input id="youtube">
+  <label>Discord URL</label><input id="discord">
+  <label>Website URL</label><input id="website">
+  <button id="saveChannel">Save Channel Settings</button>
+  <p id="channelMsg" class="muted"></p>
+ </div>
+</section>
 
-    <label>Channel banner</label>
-    <input id="bannerFile" type="file" accept="image/*">
-
-    <label>Channel description</label>
-    <textarea id="description" placeholder="Tell viewers about your channel"></textarea>
-
-    <label>Channel keywords (comma separated)</label>
-    <input id="keywords" placeholder="Gaming, Minecraft, Vlogs">
-
-    <label>Instagram URL</label>
-    <input id="instagram" placeholder="https://instagram.com/...">
-
-    <label>YouTube URL</label>
-    <input id="youtube" placeholder="https://youtube.com/...">
-
-    <label>Discord URL</label>
-    <input id="discord" placeholder="https://discord.gg/...">
-
-    <label>Website URL</label>
-    <input id="website" placeholder="https://example.com">
-
-    <button id="saveProfile">Save Profile</button>
-    <p id="saveMessage" class="muted"></p>
-  </section>
-
-  <section id="channelPanel" class="panel hidden">
-    <img id="channelBanner" class="banner" alt="Channel banner">
-    <div class="profile-row">
-      <img id="channelAvatar" class="avatar" alt="Profile picture">
-      <div>
-        <h2 id="channelName">Channel</h2>
-        <p id="channelUsername" class="muted"></p>
-      </div>
-    </div>
-    <h3>About</h3>
-    <p id="channelDescription" class="muted"></p>
-    <h3>Keywords</h3>
-    <div id="channelKeywords" class="tags"></div>
-    <h3>Social Links</h3>
-    <div id="channelSocial" class="social"></div>
-  </section>
+<section id="monetization" class="tab">
+ <h2>Monetization</h2>
+ <div class="panel">
+  <h3>Creator Eligibility Progress</h3>
+  <p>Followers</p>
+  <strong id="monFollowers">0 / 1,000</strong>
+  <div class="progress"><div id="followersProgress"></div></div>
+  <p>Verified Views</p>
+  <strong id="monViews">0 / 700,000</strong>
+  <div class="progress"><div id="viewsProgress"></div></div>
+  <p class="muted">These are configurable example targets, not a confirmed FAMEWEB monetization policy. Only verified views should count. Eligibility does not guarantee approval or earnings.</p>
+ </div>
+</section>
 </main>
+</div>
 
 <script>
-const SUPABASE_URL = "https://iucfbaedwkoafklwrdwt.supabase.co";
-const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+const SUPABASE_URL="https://iucfbaedwkoafklwrdwt.supabase.co";
+const SUPABASE_KEY="PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let user=null;
+let videos=[];
+let profile=null;
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString("en-IN");
+const safeText=(value)=>String(value??"");
 
-let currentUser = null;
-
-function message(id, text) {
-  $(id).textContent = text;
+function msg(id,text){$(id).textContent=text}
+function tab(name){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ $(name).classList.add("active");
+ document.querySelector(`[data-tab="${name}"]`).classList.add("active");
 }
 
-function show(id, visible) {
-  $(id).classList.toggle("hidden", !visible);
-}
-
-function safeUrl(value) {
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-async function uploadImage(file, prefix) {
-  if (!file) return null;
-
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Please select an image file.");
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Image must be under 5 MB.");
-  }
-
-  const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g, "");
-  const path = `${currentUser.id}/${prefix}-${Date.now()}.${extension}`;
-
-  const { error } = await supabaseClient.storage
-    .from("avatars")
-    .upload(path, file, { upsert: true });
-
-  if (error) throw error;
-
-  const { data } = supabaseClient.storage
-    .from("avatars")
-    .getPublicUrl(path);
-
-  return data.publicUrl;
-}
-
-async function loadProfile() {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("*")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if (error) {
-    message("saveMessage", error.message);
-    return;
-  }
-
-  const p = data || {};
-
-  $("username").value = p.username || "";
-  $("fullName").value = p.full_name || "";
-  $("description").value = p.channel_description || "";
-  $("keywords").value = (p.channel_keywords || []).join(", ");
-
-  const links = p.social_links || {};
-  $("instagram").value = links.instagram || "";
-  $("youtube").value = links.youtube || "";
-  $("discord").value = links.discord || "";
-  $("website").value = links.website || "";
-
-  renderChannel(p);
-}
-
-function renderChannel(p) {
-  $("channelName").textContent = p.full_name || p.username || "FAMEWEB Creator";
-  $("channelUsername").textContent = p.username ? "@" + p.username : "";
-  $("channelDescription").textContent =
-    p.channel_description || "No channel description added yet.";
-
-  $("channelAvatar").src = p.avatar_url ||
-    "https://placehold.co/100x100?text=Profile";
-
-  $("channelBanner").src = p.banner_url ||
-    "https://placehold.co/1200x300?text=Your+Channel+Banner";
-
-  $("channelKeywords").replaceChildren();
-
-  (p.channel_keywords || []).forEach(word => {
-    const span = document.createElement("span");
-    span.className = "tag";
-    span.textContent = word;
-    $("channelKeywords").appendChild(span);
-  });
-
-  $("channelSocial").replaceChildren();
-
-  const links = p.social_links || {};
-  Object.entries(links).forEach(([name, value]) => {
-    const url = safeUrl(value);
-    if (!url) return;
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = name.charAt(0).toUpperCase() + name.slice(1);
-    $("channelSocial").appendChild(a);
-  });
-
-  show("channelPanel", true);
-}
-
-async function refreshAuth() {
-  const { data } = await supabaseClient.auth.getSession();
-  currentUser = data.session?.user || null;
-
-  show("authPanel", !currentUser);
-  show("profilePanel", !!currentUser);
-  show("logoutBtn", !!currentUser);
-  show("loginOpen", false);
-
-  if (currentUser) await loadProfile();
-}
-
-$("signupBtn").onclick = async () => {
-  const { error } = await supabaseClient.auth.signUp({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-
-  message("authMessage", error ? error.message :
-    "Account created. Check your email if confirmation is enabled.");
-};
-
-$("signinBtn").onclick = async () => {
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-
-  if (error) {
-    message("authMessage", error.message);
-  } else {
-    await refreshAuth();
-  }
-};
-
-$("logoutBtn").onclick = async () => {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) return alert(error.message);
-  location.reload();
-};
-
-$("saveProfile").onclick = async () => {
-  if (!currentUser) return;
-
-  const button = $("saveProfile");
-  button.disabled = true;
-  message("saveMessage", "Saving your channel...");
-
-  try {
-    const { data: oldProfile } = await supabaseClient
-      .from("profiles")
-      .select("avatar_url,banner_url")
-      .eq("id", currentUser.id)
-      .maybeSingle();
-
-    const avatarUrl = await uploadImage(
-      $("avatarFile").files[0], "avatar"
-    ) || oldProfile?.avatar_url || null;
-
-    const bannerUrl = await uploadImage(
-      $("bannerFile").files[0], "banner"
-    ) || oldProfile?.banner_url || null;
-
-    const keywords = $("keywords").value
-      .split(",")
-      .map(x => x.trim())
-      .filter(Boolean)
-      .slice(0, 30);
-
-    const socialLinks = {
-      instagram: $("instagram").value.trim(),
-      youtube: $("youtube").value.trim(),
-      discord: $("discord").value.trim(),
-      website: $("website").value.trim()
-    };
-
-    for (const [name, value] of Object.entries(socialLinks)) {
-      if (value && !safeUrl(value)) {
-        throw new Error("Invalid URL in " + name + ". Use http:// or https://");
-      }
-    }
-
-    const profile = {
-      id: currentUser.id,
-      username: $("username").value.trim(),
-      full_name: $("fullName").value.trim(),
-      avatar_url: avatarUrl,
-      banner_url: bannerUrl,
-      channel_description: $("description").value.trim(),
-      channel_keywords: keywords,
-      social_links: socialLinks
-    };
-
-    const { error } = await supabaseClient
-      .from("profiles")
-      .upsert(profile, { onConflict: "id" });
-
-    if (error) throw error;
-
-    message("saveMessage", "Profile saved successfully!");
-    await loadProfile();
-
-  } catch (error) {
-    message("saveMessage", error.message);
-  } finally {
-    button.disabled = false;
-  }
-};
-
-supabaseClient.auth.onAuthStateChange(() => {
-  setTimeout(refreshAuth, 0);
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>tab(b.dataset.tab);
 });
 
+function safeUrl(value){
+ try{
+  const u=new URL(value);
+  return ["http:","https:"].includes(u.protocol)?u.href:null;
+ }catch{return null}
+}
+
+async function refreshAuth(){
+ const {data,error}=await db.auth.getSession();
+ if(error) return;
+ user=data.session?.user||null;
+ $("auth").classList.toggle("hidden",!!user);
+ $("app").classList.toggle("hidden",!user);
+ $("logoutBtn").classList.toggle("hidden",!user);
+ $("userLabel").textContent=user?.email||"";
+ if(user) await loadAll();
+}
+
+$("loginBtn").onclick=async()=>{
+ const {error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),password:$("password").value
+ });
+ msg("authMsg",error?.message||"Logged in");
+ if(!error) await refreshAuth();
+};
+
+$("signupBtn").onclick=async()=>{
+ const {error}=await db.auth.signUp({
+  email:$("email").value.trim(),password:$("password").value
+ });
+ msg("authMsg",error?.message||"Account created. Check email if confirmation is enabled.");
+};
+
+$("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();location.reload();
+};
+
+async function loadAll(){
+ await loadProfile();
+ await loadVideos();
+ await loadFollowers();
+ await loadLikes();
+ updateDashboard();
+}
+
+async function loadProfile(){
+ const {data,error}=await db.from("profiles")
+  .select("*").eq("id",user.id).maybeSingle();
+ if(error){console.error(error);return}
+ profile=data||{};
+ $("channelUsername").value=profile.username||"";
+ $("channelName").value=profile.full_name||"";
+ $("avatarUrl").value=profile.avatar_url||"";
+ $("bannerUrl").value=profile.banner_url||"";
+ $("channelDescription").value=profile.channel_description||"";
+ $("channelKeywords").value=(profile.channel_keywords||[]).join(", ");
+ const links=profile.social_links||{};
+ $("instagram").value=links.instagram||"";
+ $("youtube").value=links.youtube||"";
+ $("discord").value=links.discord||"";
+ $("website").value=links.website||"";
+ $("previewBanner").src=profile.banner_url||"https://placehold.co/1200x300?text=Channel+Banner";
+}
+
+async function loadVideos(){
+ const {data,error}=await db.from("videos").select("*")
+  .eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){
+  console.error(error);
+  msg("videoList","Could not load videos: "+error.message);
+  return;
+ }
+ videos=data||[];
+ renderVideos();
+}
+
+function renderVideos(){
+ const list=$("videoList");
+ list.replaceChildren();
+ if(!videos.length){list.textContent="No videos found.";return}
+ const table=document.createElement("table");
+ const head=document.createElement("tr");
+ ["Title","Views","Visibility","Actions"].forEach(x=>{
+  const th=document.createElement("th");th.textContent=x;head.appendChild(th);
+ });
+ table.appendChild(head);
+ videos.forEach(v=>{
+  const tr=document.createElement("tr");
+  const title=document.createElement("td");title.textContent=v.title||"Untitled";
+  const views=document.createElement("td");views.textContent=fmt(v.views);
+  const visibility=document.createElement("td");visibility.textContent=v.visibility||"public";
+  const actions=document.createElement("td");
+  const edit=document.createElement("button");edit.textContent="Edit";
+  edit.onclick=()=>editVideo(v);
+  const del=document.createElement("button");del.textContent="Delete";del.className="secondary";
+  del.onclick=()=>deleteVideo(v);
+  actions.append(edit,del);
+  tr.append(title,views,visibility,actions);
+  table.appendChild(tr);
+ });
+ list.appendChild(table);
+ const recent=$("recentVideos");
+ recent.replaceChildren();
+ videos.slice(0,5).forEach(v=>{
+  const p=document.createElement("p");
+  p.textContent=(v.title||"Untitled")+" — "+fmt(v.views)+" views";
+  recent.appendChild(p);
+ });
+ $("analyticsList").replaceChildren(table.cloneNode(true));
+}
+
+async function editVideo(v){
+ const title=prompt("New title",v.title||"");
+ if(title===null)return;
+ const description=prompt("New description",v.description||"");
+ if(description===null)return;
+ const visibility=prompt("Visibility: public, unlisted, private",v.visibility||"public");
+ if(!["public","unlisted","private"].includes(visibility))return alert("Invalid visibility");
+ const {error}=await db.from("videos").update({
+  title,description,visibility
+ }).eq("id",v.id).eq("user_id",user.id);
+ if(error)alert(error.message);
+ else await loadVideos();
+}
+
+async function deleteVideo(v){
+ if(!confirm("Delete this video record?"))return;
+ const {error}=await db.from("videos").delete()
+  .eq("id",v.id).eq("user_id",user.id);
+ if(error)alert(error.message);
+ else await loadVideos();
+}
+
+async function loadFollowers(){
+ const {count,error}=await db.from("channel_follows")
+  .select("*",{count:"exact",head:true})
+  .eq("channel_id",user.id);
+ if(error){console.warn("Follower count:",error.message);return}
+ window.followerCount=count||0;
+}
+
+async function loadLikes(){
+ const ids=videos.map(v=>v.id);
+ if(!ids.length){window.likeCount=0;return}
+ const {count,error}=await db.from("likes")
+  .select("*",{count:"exact",head:true}).in("video_id",ids);
+ if(error){console.warn("Like count:",error.message);return}
+ window.likeCount=count||0;
+}
+
+function updateDashboard(){
+ const views=videos.reduce((sum,v)=>sum+Number(v.views||0),0);
+ $("totalViews").textContent=fmt(views);
+ $("totalVideos").textContent=fmt(videos.length);
+ $("totalFollowers").textContent=fmt(window.followerCount||0);
+ $("totalLikes").textContent=fmt(window.likeCount||0);
+ $("analyticsViews").textContent=fmt(views);
+ $("analyticsFollowers").textContent=fmt(window.followerCount||0);
+ $("analyticsLikes").textContent=fmt(window.likeCount||0);
+
+ $("monFollowers").textContent=fmt(window.followerCount||0)+" / 1,000";
+ $("monViews").textContent=fmt(views)+" / 700,000";
+ $("followersProgress").style.width=Math.min(100,(window.followerCount||0)/1000*100)+"%";
+ $("viewsProgress").style.width=Math.min(100,views/700000*100)+"%";
+}
+
+$("saveChannel").onclick=async()=>{
+ const keywords=$("channelKeywords").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const social={
+  instagram:$("instagram").value.trim(),
+  youtube:$("youtube").value.trim(),
+  discord:$("discord").value.trim(),
+  website:$("website").value.trim()
+ };
+ for(const [key,value] of Object.entries(social)){
+  if(value&&!safeUrl(value)){msg("channelMsg","Invalid URL: "+key);return}
+ }
+ const update={
+  id:user.id,
+  username:$("channelUsername").value.trim(),
+  full_name:$("channelName").value.trim(),
+  avatar_url:$("avatarUrl").value.trim()||null,
+  banner_url:$("bannerUrl").value.trim()||null,
+  channel_description:$("channelDescription").value.trim(),
+  channel_keywords:keywords,
+  social_links:social
+ };
+ const {error}=await db.from("profiles").upsert(update,{onConflict:"id"});
+ msg("channelMsg",error?.message||"Channel settings saved successfully!");
+ if(!error)await loadProfile();
+};
+
+$("uploadVideoBtn").onclick=async()=>{
+ const title=$("videoTitle").value.trim();
+ const videoUrl=$("videoUrl").value.trim();
+ if(!title||!videoUrl){msg("uploadMsg","Title and video URL are required.");return}
+ const payload={
+  user_id:user.id,
+  title,
+  description:$("videoDescription").value.trim(),
+  video_url:videoUrl,
+  thumbnail_url:$("thumbnailUrl").value.trim()||null,
+  tags:$("videoTags").value.split(",").map(x=>x.trim()).filter(Boolean),
+  visibility:$("videoVisibility").value
+ };
+ const {error}=await db.from("videos").insert(payload);
+ msg("uploadMsg",error?.message||"Video record saved!");
+ if(!error){
+  ["videoTitle","videoDescription","videoUrl","thumbnailUrl","videoTags"].forEach(id=>$(id).value="");
+  await loadVideos();await loadLikes();updateDashboard();
+ }
+};
+
+db.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0));
 refreshAuth();
 </script>
 </body>
