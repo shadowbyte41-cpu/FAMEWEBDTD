@@ -7,205 +7,338 @@
 <meta name="theme-color" content="#101010">
 <title>FAMEDTD | Creator Studio</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#101010;--panel:#191919;--panel2:#242424;--text:#fff;--muted:#aaa;--accent:#ff3155;--border:#303030}
+:root{
+--bg:#101010;
+--panel:#191919;
+--panel2:#242424;
+--text:#fff;
+--muted:#aaa;
+--accent:#ff3155;
+--border:#303030;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif
+}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--accent);color:white;font-weight:bold}
+button{
+cursor:pointer;
+border:0;
+border-radius:8px;
+padding:11px 16px;
+background:var(--accent);
+color:white;
+font-weight:bold
+}
 button.secondary{background:#353535}
 button:disabled{opacity:.5;cursor:not-allowed}
-header{height:65px;background:#181818;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+header{
+height:65px;
+background:#181818;
+border-bottom:1px solid var(--border);
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 20px;
+position:sticky;
+top:0;
+z-index:5
+}
 .logo{font-size:23px;font-weight:900;color:var(--accent)}
 .layout{display:flex;min-height:calc(100vh - 65px)}
-nav{width:225px;padding:18px 12px;border-right:1px solid var(--border);flex-shrink:0}
-nav button{display:block;width:100%;text-align:left;background:transparent;color:#ddd;margin-bottom:7px}
-nav button.active,nav button:hover{background:#303030;color:white}
-main{padding:24px;width:100%;max-width:1350px;margin:auto}
-.panel{background:var(--panel);padding:19px;border:1px solid var(--border);border-radius:12px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
-.metric{background:var(--panel2);padding:18px;border-radius:10px}
-.metric strong{font-size:27px;display:block;margin-top:12px}
+nav{
+width:225px;
+padding:18px 12px;
+border-right:1px solid var(--border);
+flex-shrink:0
+}
+nav button{
+display:block;
+width:100%;
+text-align:left;
+background:transparent;
+color:#ddd;
+margin-bottom:7px
+}
+nav button.active,nav button:hover{
+background:#303030;
+color:white
+}
+main{
+padding:24px;
+width:100%;
+max-width:1350px;
+margin:auto
+}
+.panel{
+background:var(--panel);
+padding:19px;
+border:1px solid var(--border);
+border-radius:12px;
+margin-bottom:18px
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+gap:14px
+}
+.metric{
+background:var(--panel2);
+padding:18px;
+border-radius:10px
+}
+.metric strong{
+font-size:27px;
+display:block;
+margin-top:12px
+}
 .muted{color:var(--muted);font-size:13px}
-input,textarea,select{width:100%;padding:12px;background:#252525;border:1px solid #444;border-radius:8px;color:white;margin:7px 0 14px}
+input,textarea,select{
+width:100%;
+padding:12px;
+background:#252525;
+border:1px solid #444;
+border-radius:8px;
+color:white;
+margin:7px 0 14px
+}
 textarea{min-height:90px}
 label{font-size:13px;color:#ccc}
 .hidden{display:none!important}
-.tab{display:none}.tab.active{display:block}
-table{width:100%;border-collapse:collapse;min-width:550px}
+.tab{display:none}
+.tab.active{display:block}
+table{
+width:100%;
+border-collapse:collapse;
+min-width:550px
+}
 .table-wrap{overflow-x:auto}
-td,th{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:13px}
-.progress{height:10px;background:#333;border-radius:10px;overflow:hidden;margin:12px 0}
-.progress div{height:100%;background:var(--accent);width:0%}
-.banner{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#333}
+td,th{
+text-align:left;
+padding:12px;
+border-bottom:1px solid var(--border);
+font-size:13px
+}
+.progress{
+height:10px;
+background:#333;
+border-radius:10px;
+overflow:hidden;
+margin:12px 0
+}
+.progress div{
+height:100%;
+background:var(--accent);
+width:0%
+}
+.banner{
+width:100%;
+height:150px;
+object-fit:cover;
+border-radius:10px;
+background:#333
+}
 .loginbox{max-width:430px;margin:55px auto}
-.status{padding:12px;background:#242424;border-radius:8px;margin-top:12px}
+.status{
+padding:12px;
+background:#242424;
+border-radius:8px;
+margin-top:12px
+}
 @media(max-width:700px){
 .layout{display:block}
-nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:8px}
-nav button{white-space:nowrap;width:auto;margin:0 4px}
+nav{
+width:100%;
+display:flex;
+overflow-x:auto;
+border-right:0;
+border-bottom:1px solid var(--border);
+padding:8px
+}
+nav button{
+white-space:nowrap;
+width:auto;
+margin:0 4px
+}
 main{padding:12px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">FAMEDTD</div>
- <div>
-  <span id="userLabel" class="muted"></span>
-  <button id="logoutBtn" class="secondary hidden">Logout</button>
- </div>
+<div class="logo">FAMEDTD</div>
+<div>
+<span id="userLabel" class="muted"></span>
+<button id="logoutBtn" class="secondary hidden">Logout</button>
+</div>
 </header>
 
 <section id="auth" class="panel loginbox">
- <h2>Welcome to FAMEDTD</h2>
- <p class="muted">Login using your existing FAMEWEB account.</p>
+<h2>Welcome to FAMEDTD</h2>
+<p class="muted">Login using your existing FAMEWEB account.</p>
 
- <label>FAMEWEB Email</label>
- <input id="email" type="email" placeholder="Enter your FAMEWEB email" autocomplete="username">
+<label>FAMEWEB Email</label>
+<input id="email" type="email" placeholder="Enter your FAMEWEB email" autocomplete="username">
 
- <label>Password</label>
- <input id="password" type="password" placeholder="Enter your FAMEWEB password" autocomplete="current-password">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter your FAMEWEB password" autocomplete="current-password">
 
- <button id="loginBtn">Login to Creator Studio</button>
- <p id="authMsg" class="status muted">Use the same account you use on FAMEWEB.</p>
+<button id="loginBtn">Login to Creator Studio</button>
+<p id="authMsg" class="status muted">Use the same account you use on FAMEWEB.</p>
 </section>
 
 <div id="app" class="layout hidden">
+
 <nav>
- <button class="active" data-tab="dashboard">Dashboard</button>
- <button data-tab="analytics">Analytics</button>
- <button data-tab="videos">Content</button>
- <button data-tab="customize">Channel Customization</button>
- <button data-tab="monetization">Monetization</button>
+<button class="active" data-tab="dashboard">Dashboard</button>
+<button data-tab="analytics">Analytics</button>
+<button data-tab="videos">Content</button>
+<button data-tab="customize">Channel Customization</button>
+<button data-tab="monetization">Monetization</button>
 </nav>
 
 <main>
 
 <section id="dashboard" class="tab active">
- <h2>Creator Dashboard</h2>
- <p class="muted">Welcome to your FAMEWEB Creator Studio.</p>
+<h2>Creator Dashboard</h2>
+<p class="muted">Welcome to your FAMEWEB Creator Studio.</p>
 
- <div class="grid">
-  <div class="metric">Total Views<strong id="totalViews">0</strong></div>
-  <div class="metric">Followers<strong id="totalFollowers">0</strong></div>
-  <div class="metric">Total Videos<strong id="totalVideos">0</strong></div>
-  <div class="metric">Total Likes<strong id="totalLikes">0</strong></div>
- </div>
+<div class="grid">
+<div class="metric">Total Views<strong id="totalViews">0</strong></div>
+<div class="metric">Followers<strong id="totalFollowers">0</strong></div>
+<div class="metric">Total Videos<strong id="totalVideos">0</strong></div>
+<div class="metric">Total Likes<strong id="totalLikes">0</strong></div>
+</div>
 
- <div class="panel" style="margin-top:18px">
-  <h3>Recent Videos</h3>
-  <div id="recentVideos" class="muted">Loading...</div>
- </div>
+<div class="panel" style="margin-top:18px">
+<h3>Recent Videos</h3>
+<div id="recentVideos" class="muted">Loading...</div>
+</div>
 </section>
 
 <section id="analytics" class="tab">
- <h2>Channel Analytics</h2>
- <div class="grid">
-  <div class="metric">Views<strong id="analyticsViews">0</strong></div>
-  <div class="metric">Followers<strong id="analyticsFollowers">0</strong></div>
-  <div class="metric">Likes<strong id="analyticsLikes">0</strong></div>
-  <div class="metric">Videos<strong id="analyticsVideos">0</strong></div>
- </div>
- <div class="panel" style="margin-top:18px">
-  <h3>Video Performance</h3>
-  <div id="analyticsList" class="muted">Loading...</div>
-  <p class="muted">Daily and historical charts require a separate verified view-event history table.</p>
- </div>
+<h2>Channel Analytics</h2>
+
+<div class="grid">
+<div class="metric">Views<strong id="analyticsViews">0</strong></div>
+<div class="metric">Followers<strong id="analyticsFollowers">0</strong></div>
+<div class="metric">Likes<strong id="analyticsLikes">0</strong></div>
+<div class="metric">Videos<strong id="analyticsVideos">0</strong></div>
+</div>
+
+<div class="panel" style="margin-top:18px">
+<h3>Video Performance</h3>
+<div id="analyticsList" class="muted">Loading...</div>
+<p class="muted">Historical charts require a separate verified view-event history table.</p>
+</div>
 </section>
 
 <section id="videos" class="tab">
- <h2>Content Management</h2>
+<h2>Content Management</h2>
 
- <div class="panel">
-  <h3>Upload Video Record</h3>
-  <label>Video Title</label>
-  <input id="videoTitle" placeholder="Enter video title">
+<div class="panel">
+<h3>Upload Video Record</h3>
 
-  <label>Description</label>
-  <textarea id="videoDescription" placeholder="Video description"></textarea>
+<label>Video Title</label>
+<input id="videoTitle" placeholder="Enter video title">
 
-  <label>Video URL</label>
-  <input id="videoUrl" placeholder="Video URL">
+<label>Description</label>
+<textarea id="videoDescription" placeholder="Video description"></textarea>
 
-  <label>Thumbnail URL</label>
-  <input id="thumbnailUrl" placeholder="Thumbnail URL">
+<label>Video URL</label>
+<input id="videoUrl" placeholder="Video URL">
 
-  <label>Tags (comma separated)</label>
-  <input id="videoTags" placeholder="Gaming, Minecraft">
+<label>Thumbnail URL</label>
+<input id="thumbnailUrl" placeholder="Thumbnail URL">
 
-  <label>Visibility</label>
-  <select id="videoVisibility">
-   <option value="public">Public</option>
-   <option value="unlisted">Unlisted</option>
-   <option value="private">Private</option>
-  </select>
+<label>Tags (comma separated)</label>
+<input id="videoTags" placeholder="Gaming, Minecraft">
 
-  <button id="uploadVideoBtn">Save Video</button>
-  <p id="uploadMsg" class="muted"></p>
- </div>
+<label>Visibility</label>
+<select id="videoVisibility">
+<option value="public">Public</option>
+<option value="unlisted">Unlisted</option>
+<option value="private">Private</option>
+</select>
 
- <div class="panel">
-  <h3>Your Videos</h3>
-  <div id="videoList" class="table-wrap muted">Loading videos...</div>
- </div>
+<button id="uploadVideoBtn">Save Video</button>
+<p id="uploadMsg" class="muted"></p>
+</div>
+
+<div class="panel">
+<h3>Your Videos</h3>
+<div id="videoList" class="table-wrap muted">Loading videos...</div>
+</div>
 </section>
 
 <section id="customize" class="tab">
- <h2>Channel Customization</h2>
- <div class="panel">
-  <img id="previewBanner" class="banner" alt="Channel banner">
+<h2>Channel Customization</h2>
 
-  <label>Channel Username</label>
-  <input id="channelUsername">
+<div class="panel">
 
-  <label>Channel Name</label>
-  <input id="channelName">
+<img id="previewBanner" class="banner" alt="Channel banner">
 
-  <label>Profile Picture URL</label>
-  <input id="avatarUrl" placeholder="https://...">
+<label>Channel Username</label>
+<input id="channelUsername">
 
-  <label>Channel Banner URL</label>
-  <input id="bannerUrl" placeholder="https://...">
+<label>Channel Name</label>
+<input id="channelName">
 
-  <label>Channel Description</label>
-  <textarea id="channelDescription"></textarea>
+<label>Profile Picture URL</label>
+<input id="avatarUrl" placeholder="https://...">
 
-  <label>Channel Keywords</label>
-  <input id="channelKeywords" placeholder="Gaming, Minecraft, Vlogs">
+<label>Channel Banner URL</label>
+<input id="bannerUrl" placeholder="https://...">
 
-  <label>Instagram URL</label>
-  <input id="instagram">
+<label>Channel Description</label>
+<textarea id="channelDescription"></textarea>
 
-  <label>YouTube URL</label>
-  <input id="youtube">
+<label>Channel Keywords</label>
+<input id="channelKeywords" placeholder="Gaming, Minecraft, Vlogs">
 
-  <label>Discord URL</label>
-  <input id="discord">
+<label>Instagram URL</label>
+<input id="instagram">
 
-  <label>Website URL</label>
-  <input id="website">
+<label>YouTube URL</label>
+<input id="youtube">
 
-  <button id="saveChannel">Save Channel Settings</button>
-  <p id="channelMsg" class="muted"></p>
- </div>
+<label>Discord URL</label>
+<input id="discord">
+
+<label>Website URL</label>
+<input id="website">
+
+<button id="saveChannel">Save Channel Settings</button>
+<p id="channelMsg" class="muted"></p>
+</div>
 </section>
 
 <section id="monetization" class="tab">
- <h2>Monetization</h2>
- <div class="panel">
-  <h3>Creator Eligibility Progress</h3>
-  <p>Followers</p>
-  <strong id="monFollowers">0 / 1,000</strong>
-  <div class="progress"><div id="followersProgress"></div></div>
+<h2>Monetization</h2>
 
-  <p>Views</p>
-  <strong id="monViews">0 / 700,000</strong>
-  <div class="progress"><div id="viewsProgress"></div></div>
+<div class="panel">
+<h3>Creator Eligibility Progress</h3>
 
-  <p class="muted">These are configurable example targets, not a confirmed monetization policy. Only verified views should count. Reaching these targets does not automatically approve monetization.</p>
- </div>
+<p>Followers</p>
+<strong id="monFollowers">0 / 1,000</strong>
+<div class="progress"><div id="followersProgress"></div></div>
+
+<p>Views</p>
+<strong id="monViews">0 / 700,000</strong>
+<div class="progress"><div id="viewsProgress"></div></div>
+
+<p class="muted">
+These are example targets, not a confirmed monetization policy.
+Only verified views should count. Reaching these targets does not automatically approve monetization.
+</p>
+</div>
 </section>
 
 </main>
@@ -213,12 +346,14 @@ main{padding:12px}
 
 <script>
 /* SUPABASE CONFIGURATION */
+
 const SUPABASE_URL = "https://iucfbaedwkoafklwrdwt.supabase.co";
+
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iQph8YKaQh7naUmv7m1_gw_bJuwzJKC";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
+SUPABASE_URL,
+SUPABASE_PUBLISHABLE_KEY
 );
 
 let user = null;
@@ -227,421 +362,479 @@ let followerCount = 0;
 let likeCount = 0;
 
 const $ = id => document.getElementById(id);
+
 const fmt = n => Number(n || 0).toLocaleString("en-IN");
 
 function message(id,text){
-  $(id).textContent = text;
+$(id).textContent = text;
 }
 
 function selectTab(name){
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-  $(name).classList.add("active");
-  document.querySelector(`[data-tab="${name}"]`).classList.add("active");
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+
+$(name).classList.add("active");
+
+document.querySelector(`[data-tab="${name}"]`).classList.add("active");
 }
 
 document.querySelectorAll("nav button").forEach(button=>{
-  button.onclick=()=>selectTab(button.dataset.tab);
+button.onclick=()=>selectTab(button.dataset.tab);
 });
 
 function safeUrl(value){
-  try{
-    const u = new URL(value);
-    return ["https:","http:"].includes(u.protocol) ? u.href : null;
-  }catch{
-    return null;
-  }
+try{
+const u = new URL(value);
+return ["https:","http:"].includes(u.protocol) ? u.href : null;
+}catch{
+return null;
+}
 }
 
-/* EXISTING FAMEWEB ACCOUNT LOGIN */
+/* LOGIN */
+
 $("loginBtn").onclick = async()=>{
-  const email = $("email").value.trim();
-  const password = $("password").value;
+const email = $("email").value.trim();
+const password = $("password").value;
 
-  if(!email || !password){
-    message("authMsg","Enter your email and password.");
-    return;
-  }
+if(!email || !password){
+message("authMsg","Enter your email and password.");
+return;
+}
 
-  $("loginBtn").disabled = true;
-  message("authMsg","Signing in...");
+$("loginBtn").disabled = true;
+message("authMsg","Signing in...");
 
-  const {error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+try{
+const {error} = await db.auth.signInWithPassword({
+email,
+password
+});
 
-  $("loginBtn").disabled = false;
+if(error){
+message("authMsg",error.message);
+}else{
+message("authMsg","Login successful!");
+await refreshAuth();
+}
+}catch(error){
+message("authMsg",error.message);
+}
 
-  if(error){
-    message("authMsg",error.message);
-  }else{
-    message("authMsg","Login successful!");
-    await refreshAuth();
-  }
+$("loginBtn").disabled = false;
 };
 
 $("password").addEventListener("keydown",e=>{
-  if(e.key==="Enter") $("loginBtn").click();
+if(e.key==="Enter") $("loginBtn").click();
 });
 
 $("logoutBtn").onclick = async()=>{
-  const {error} = await db.auth.signOut();
-  if(error) alert(error.message);
-  else location.reload();
+const {error} = await db.auth.signOut();
+
+if(error) alert(error.message);
+else location.reload();
 };
 
+/* AUTH */
+
 async function refreshAuth(){
-  const {data,error} = await db.auth.getSession();
+const {data,error} = await db.auth.getSession();
 
-  if(error){
-    message("authMsg",error.message);
-    return;
-  }
+if(error){
+message("authMsg",error.message);
+return;
+}
 
-  user = data.session?.user || null;
+user = data.session?.user || null;
 
-  $("auth").classList.toggle("hidden",!!user);
-  $("app").classList.toggle("hidden",!user);
-  $("logoutBtn").classList.toggle("hidden",!user);
+$("auth").classList.toggle("hidden",!!user);
+$("app").classList.toggle("hidden",!user);
+$("logoutBtn").classList.toggle("hidden",!user);
 
-  $("userLabel").textContent = user ? user.email : "";
+$("userLabel").textContent = user ? user.email : "";
 
-  if(user) await loadAll();
+if(user) await loadAll();
 }
 
 /* PROFILE */
+
 async function loadProfile(){
-  const {data,error} = await db
-    .from("profiles")
-    .select("*")
-    .eq("id",user.id)
-    .maybeSingle();
+const {data,error} = await db
+.from("profiles")
+.select("*")
+.eq("id",user.id)
+.maybeSingle();
 
-  if(error){
-    console.error(error);
-    message("channelMsg",error.message);
-    return;
-  }
+if(error){
+console.error(error);
+message("channelMsg",error.message);
+return;
+}
 
-  const p = data || {};
+const p = data || {};
 
-  $("channelUsername").value = p.username || "";
-  $("channelName").value = p.full_name || "";
-  $("avatarUrl").value = p.avatar_url || "";
-  $("bannerUrl").value = p.banner_url || "";
-  $("channelDescription").value = p.channel_description || "";
-  $("channelKeywords").value = (p.channel_keywords || []).join(", ");
+$("channelUsername").value = p.username || "";
+$("channelName").value = p.full_name || "";
+$("avatarUrl").value = p.avatar_url || "";
+$("bannerUrl").value = p.banner_url || "";
+$("channelDescription").value = p.channel_description || "";
 
-  const links = p.social_links || {};
-  $("instagram").value = links.instagram || "";
-  $("youtube").value = links.youtube || "";
-  $("discord").value = links.discord || "";
-  $("website").value = links.website || "";
+$("channelKeywords").value =
+Array.isArray(p.channel_keywords)
+? p.channel_keywords.join(", ")
+: "";
 
-  $("previewBanner").src =
-    p.banner_url || "https://placehold.co/1200x300?text=Channel+Banner";
+const links = p.social_links || {};
+
+$("instagram").value = links.instagram || "";
+$("youtube").value = links.youtube || "";
+$("discord").value = links.discord || "";
+$("website").value = links.website || "";
+
+$("previewBanner").src =
+safeUrl(p.banner_url || "") ||
+"https://placehold.co/1200x300?text=Channel+Banner";
 }
 
 $("bannerUrl").addEventListener("input",()=>{
-  $("previewBanner").src = safeUrl($("bannerUrl").value) ||
-    "https://placehold.co/1200x300?text=Channel+Banner";
+$("previewBanner").src =
+safeUrl($("bannerUrl").value) ||
+"https://placehold.co/1200x300?text=Channel+Banner";
 });
 
-/* SAVE CHANNEL SETTINGS */
+/* SAVE CHANNEL */
+
 $("saveChannel").onclick = async()=>{
-  const social = {
-    instagram:$("instagram").value.trim(),
-    youtube:$("youtube").value.trim(),
-    discord:$("discord").value.trim(),
-    website:$("website").value.trim()
-  };
+const social = {
+instagram:$("instagram").value.trim(),
+youtube:$("youtube").value.trim(),
+discord:$("discord").value.trim(),
+website:$("website").value.trim()
+};
 
-  for(const [key,value] of Object.entries(social)){
-    if(value && !safeUrl(value)){
-      message("channelMsg","Please enter a valid HTTP/HTTPS URL for "+key);
-      return;
-    }
-  }
+for(const [key,value] of Object.entries(social)){
+if(value && !safeUrl(value)){
+message("channelMsg","Please enter a valid HTTP/HTTPS URL for "+key);
+return;
+}
+}
 
-  const profile = {
-    id:user.id,
-    username:$("channelUsername").value.trim(),
-    full_name:$("channelName").value.trim(),
-    avatar_url:$("avatarUrl").value.trim() || null,
-    banner_url:$("bannerUrl").value.trim() || null,
-    channel_description:$("channelDescription").value.trim(),
-    channel_keywords:$("channelKeywords").value
-      .split(",").map(x=>x.trim()).filter(Boolean),
-    social_links:social
-  };
+const avatar = $("avatarUrl").value.trim();
+const banner = $("bannerUrl").value.trim();
 
-  const {error} = await db
-    .from("profiles")
-    .upsert(profile,{onConflict:"id"});
+if(avatar && !safeUrl(avatar)){
+message("channelMsg","Invalid profile picture URL.");
+return;
+}
 
-  message("channelMsg",error ? error.message : "Channel settings saved!");
+if(banner && !safeUrl(banner)){
+message("channelMsg","Invalid banner URL.");
+return;
+}
 
-  if(!error){
-    $("previewBanner").src = profile.banner_url ||
-      "https://placehold.co/1200x300?text=Channel+Banner";
-  }
+const profile = {
+id:user.id,
+username:$("channelUsername").value.trim(),
+full_name:$("channelName").value.trim(),
+avatar_url:avatar || null,
+banner_url:banner || null,
+channel_description:$("channelDescription").value.trim(),
+channel_keywords:$("channelKeywords").value
+.split(",").map(x=>x.trim()).filter(Boolean),
+social_links:social
+};
+
+const {error} = await db
+.from("profiles")
+.upsert(profile,{onConflict:"id"});
+
+message("channelMsg",error ? error.message : "Channel settings saved!");
+
+if(!error){
+$("previewBanner").src =
+profile.banner_url ||
+"https://placehold.co/1200x300?text=Channel+Banner";
+}
 };
 
 /* LOAD VIDEOS */
+
 async function loadVideos(){
-  const {data,error} = await db
-    .from("videos")
-    .select("*")
-    .eq("user_id",user.id)
-    .order("created_at",{ascending:false});
+const {data,error} = await db
+.from("videos")
+.select("*")
+.eq("user_id",user.id)
+.order("created_at",{ascending:false});
 
-  if(error){
-    console.error(error);
-    message("videoList","Video loading error: "+error.message);
-    return;
-  }
-
-  videos = data || [];
-  renderVideos();
+if(error){
+console.error(error);
+message("videoList","Video loading error: "+error.message);
+return;
 }
 
-/* VIDEO TABLE */
+videos = data || [];
+renderVideos();
+}
+
+/* RENDER VIDEOS */
+
 function renderVideos(){
-  const list = $("videoList");
-  list.replaceChildren();
+const list = $("videoList");
+list.replaceChildren();
 
-  if(!videos.length){
-    list.textContent = "No videos found.";
-    $("recentVideos").textContent = "No videos uploaded yet.";
-    $("analyticsList").textContent = "No video data available.";
-    return;
-  }
+if(!videos.length){
+list.textContent = "No videos found.";
+$("recentVideos").textContent = "No videos uploaded yet.";
+$("analyticsList").textContent = "No video data available.";
+return;
+}
 
-  const table = document.createElement("table");
-  const header = document.createElement("tr");
+const table = document.createElement("table");
+const header = document.createElement("tr");
 
-  ["Title","Views","Visibility","Actions"].forEach(name=>{
-    const th = document.createElement("th");
-    th.textContent = name;
-    header.appendChild(th);
-  });
+["Title","Views","Visibility","Actions"].forEach(name=>{
+const th = document.createElement("th");
+th.textContent = name;
+header.appendChild(th);
+});
 
-  table.appendChild(header);
+table.appendChild(header);
 
-  videos.forEach(video=>{
-    const tr = document.createElement("tr");
+videos.forEach(video=>{
+const tr = document.createElement("tr");
 
-    const title = document.createElement("td");
-    title.textContent = video.title || "Untitled";
+const title = document.createElement("td");
+title.textContent = video.title || "Untitled";
 
-    const views = document.createElement("td");
-    views.textContent = fmt(video.views);
+const views = document.createElement("td");
+views.textContent = fmt(video.views);
 
-    const visibility = document.createElement("td");
-    visibility.textContent = video.visibility || "public";
+const visibility = document.createElement("td");
+visibility.textContent = video.visibility || "public";
 
-    const actions = document.createElement("td");
+const actions = document.createElement("td");
 
-    const edit = document.createElement("button");
-    edit.textContent = "Edit";
-    edit.onclick = ()=>editVideo(video);
+const edit = document.createElement("button");
+edit.textContent = "Edit";
+edit.onclick = ()=>editVideo(video);
 
-    const del = document.createElement("button");
-    del.textContent = "Delete";
-    del.className = "secondary";
-    del.style.marginLeft = "6px";
-    del.onclick = ()=>deleteVideo(video);
+const del = document.createElement("button");
+del.textContent = "Delete";
+del.className = "secondary";
+del.style.marginLeft = "6px";
+del.onclick = ()=>deleteVideo(video);
 
-    actions.append(edit,del);
-    tr.append(title,views,visibility,actions);
-    table.appendChild(tr);
-  });
+actions.append(edit,del);
+tr.append(title,views,visibility,actions);
+table.appendChild(tr);
+});
 
-  list.appendChild(table);
+list.appendChild(table);
 
-  const recent = $("recentVideos");
-  recent.replaceChildren();
+const recent = $("recentVideos");
+recent.replaceChildren();
 
-  videos.slice(0,5).forEach(video=>{
-    const p = document.createElement("p");
-    p.textContent = (video.title || "Untitled") +
-      " — " + fmt(video.views) + " views";
-    recent.appendChild(p);
-  });
+videos.slice(0,5).forEach(video=>{
+const p = document.createElement("p");
+p.textContent =
+(video.title || "Untitled") + " — " + fmt(video.views) + " views";
+recent.appendChild(p);
+});
 
-  $("analyticsList").replaceChildren(table.cloneNode(true));
+$("analyticsList").replaceChildren(table.cloneNode(true));
 }
 
 /* EDIT VIDEO */
+
 async function editVideo(video){
-  const title = prompt("New video title",video.title || "");
-  if(title===null) return;
+const title = prompt("New video title",video.title || "");
+if(title===null) return;
 
-  const description = prompt("New description",video.description || "");
-  if(description===null) return;
+const description = prompt("New description",video.description || "");
+if(description===null) return;
 
-  const visibility = prompt(
-    "Visibility: public, unlisted, private",
-    video.visibility || "public"
-  );
+const visibility = prompt(
+"Visibility: public, unlisted, private",
+video.visibility || "public"
+);
 
-  if(!["public","unlisted","private"].includes(visibility)){
-    alert("Invalid visibility.");
-    return;
-  }
+if(visibility===null) return;
 
-  const {error} = await db
-    .from("videos")
-    .update({title,description,visibility})
-    .eq("id",video.id)
-    .eq("user_id",user.id);
-
-  if(error) alert(error.message);
-  else await loadAll();
+if(!["public","unlisted","private"].includes(visibility)){
+alert("Invalid visibility.");
+return;
 }
 
-/* DELETE VIDEO RECORD */
+const {error} = await db
+.from("videos")
+.update({title,description,visibility})
+.eq("id",video.id)
+.eq("user_id",user.id);
+
+if(error) alert(error.message);
+else await loadAll();
+}
+
+/* DELETE VIDEO */
+
 async function deleteVideo(video){
-  if(!confirm("Are you sure you want to delete this video record?")) return;
+if(!confirm("Are you sure you want to delete this video record?")) return;
 
-  const {error} = await db
-    .from("videos")
-    .delete()
-    .eq("id",video.id)
-    .eq("user_id",user.id);
+const {error} = await db
+.from("videos")
+.delete()
+.eq("id",video.id)
+.eq("user_id",user.id);
 
-  if(error) alert(error.message);
-  else await loadAll();
+if(error) alert(error.message);
+else await loadAll();
 }
 
-/* FOLLOWERS */
-async function loadFollowers(){
-  const {count,error} = await db
-    .from("channel_follows")
-    .select("*",{count:"exact",head:true})
-    .eq("channel_id",user.id);
+/* FOLLOWERS - CORRECTED */
 
-  if(error){
-    console.warn("Follower count:",error.message);
-    followerCount = 0;
-  }else{
-    followerCount = count || 0;
-  }
+async function loadFollowers(){
+
+const {count,error} = await db
+.from("channel_follows")
+.select("id",{count:"exact",head:true})
+.eq("following_id",user.id);
+
+if(error){
+console.error("Follower count error:",error);
+followerCount = 0;
+}else{
+followerCount = count || 0;
+}
+
 }
 
 /* LIKES */
+
 async function loadLikes(){
-  const ids = videos.map(v=>v.id);
+const ids = videos.map(v=>v.id);
 
-  if(!ids.length){
-    likeCount = 0;
-    return;
-  }
-
-  const {count,error} = await db
-    .from("likes")
-    .select("*",{count:"exact",head:true})
-    .in("video_id",ids);
-
-  if(error){
-    console.warn("Likes:",error.message);
-    likeCount = 0;
-  }else{
-    likeCount = count || 0;
-  }
+if(!ids.length){
+likeCount = 0;
+return;
 }
 
-/* DASHBOARD METRICS */
+const {count,error} = await db
+.from("likes")
+.select("*",{count:"exact",head:true})
+.in("video_id",ids);
+
+if(error){
+console.warn("Likes:",error.message);
+likeCount = 0;
+}else{
+likeCount = count || 0;
+}
+}
+
+/* DASHBOARD */
+
 function updateDashboard(){
-  const views = videos.reduce(
-    (sum,v)=>sum+Number(v.views || 0),0
-  );
 
-  $("totalViews").textContent = fmt(views);
-  $("totalVideos").textContent = fmt(videos.length);
-  $("totalFollowers").textContent = fmt(followerCount);
-  $("totalLikes").textContent = fmt(likeCount);
+const views = videos.reduce(
+(sum,v)=>sum+Number(v.views || 0),0
+);
 
-  $("analyticsViews").textContent = fmt(views);
-  $("analyticsVideos").textContent = fmt(videos.length);
-  $("analyticsFollowers").textContent = fmt(followerCount);
-  $("analyticsLikes").textContent = fmt(likeCount);
+$("totalViews").textContent = fmt(views);
+$("totalVideos").textContent = fmt(videos.length);
+$("totalFollowers").textContent = fmt(followerCount);
+$("totalLikes").textContent = fmt(likeCount);
 
-  $("monFollowers").textContent = fmt(followerCount)+" / 1,000";
-  $("monViews").textContent = fmt(views)+" / 700,000";
+$("analyticsViews").textContent = fmt(views);
+$("analyticsVideos").textContent = fmt(videos.length);
+$("analyticsFollowers").textContent = fmt(followerCount);
+$("analyticsLikes").textContent = fmt(likeCount);
 
-  $("followersProgress").style.width =
-    Math.min(100,followerCount/1000*100)+"%";
+$("monFollowers").textContent = fmt(followerCount)+" / 1,000";
+$("monViews").textContent = fmt(views)+" / 700,000";
 
-  $("viewsProgress").style.width =
-    Math.min(100,views/700000*100)+"%";
+$("followersProgress").style.width =
+Math.min(100,followerCount/1000*100)+"%";
+
+$("viewsProgress").style.width =
+Math.min(100,views/700000*100)+"%";
 }
 
-/* SAVE VIDEO RECORD */
+/* SAVE VIDEO */
+
 $("uploadVideoBtn").onclick = async()=>{
-  const title = $("videoTitle").value.trim();
-  const videoUrl = $("videoUrl").value.trim();
+const title = $("videoTitle").value.trim();
+const videoUrl = $("videoUrl").value.trim();
 
-  if(!title || !videoUrl){
-    message("uploadMsg","Title and video URL are required.");
-    return;
-  }
+if(!title || !videoUrl){
+message("uploadMsg","Title and video URL are required.");
+return;
+}
 
-  if(!safeUrl(videoUrl)){
-    message("uploadMsg","Enter a valid HTTP/HTTPS video URL.");
-    return;
-  }
+if(!safeUrl(videoUrl)){
+message("uploadMsg","Enter a valid HTTP/HTTPS video URL.");
+return;
+}
 
-  const thumbnail = $("thumbnailUrl").value.trim();
-  if(thumbnail && !safeUrl(thumbnail)){
-    message("uploadMsg","Enter a valid thumbnail URL.");
-    return;
-  }
+const thumbnail = $("thumbnailUrl").value.trim();
 
-  const payload = {
-    user_id:user.id,
-    title,
-    description:$("videoDescription").value.trim(),
-    video_url:videoUrl,
-    thumbnail_url:thumbnail || null,
-    tags:$("videoTags").value.split(",")
-      .map(x=>x.trim()).filter(Boolean),
-    visibility:$("videoVisibility").value
-  };
+if(thumbnail && !safeUrl(thumbnail)){
+message("uploadMsg","Enter a valid thumbnail URL.");
+return;
+}
 
-  const {error} = await db.from("videos").insert(payload);
-
-  if(error){
-    message("uploadMsg",error.message);
-    return;
-  }
-
-  message("uploadMsg","Video record saved successfully!");
-
-  ["videoTitle","videoDescription","videoUrl",
-   "thumbnailUrl","videoTags"].forEach(id=>$(id).value="");
-
-  await loadAll();
+const payload = {
+user_id:user.id,
+title,
+description:$("videoDescription").value.trim(),
+video_url:videoUrl,
+thumbnail_url:thumbnail || null,
+tags:$("videoTags").value.split(",")
+.map(x=>x.trim()).filter(Boolean),
+visibility:$("videoVisibility").value
 };
 
-/* LOAD ALL DATA */
+const {error} = await db.from("videos").insert(payload);
+
+if(error){
+message("uploadMsg",error.message);
+return;
+}
+
+message("uploadMsg","Video record saved successfully!");
+
+[
+"videoTitle",
+"videoDescription",
+"videoUrl",
+"thumbnailUrl",
+"videoTags"
+].forEach(id=>$(id).value="");
+
+await loadAll();
+};
+
+/* LOAD ALL */
+
 async function loadAll(){
-  await loadProfile();
-  await loadVideos();
-  await loadFollowers();
-  await loadLikes();
-  updateDashboard();
+await loadProfile();
+await loadVideos();
+await loadFollowers();
+await loadLikes();
+updateDashboard();
 }
 
 /* AUTH STATE */
+
 db.auth.onAuthStateChange((event,session)=>{
-  setTimeout(()=>{
-    refreshAuth();
-  },0);
+user = session?.user || null;
+
+setTimeout(()=>{
+refreshAuth();
+},0);
 });
 
 refreshAuth();
+
 </script>
 </body>
 </html>
