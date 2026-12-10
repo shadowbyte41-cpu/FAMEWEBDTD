@@ -1,0 +1,498 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080D19">
+<title>FAMEDTD | Creator Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --bg:#080D19;--panel:#111C30;--panel2:#16243B;
+ --blue:#328BFF;--text:#F5F8FF;--muted:#91A3BE;
+ --border:#263650;--green:#35D69A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.authbox{width:100%;max-width:420px;background:var(--panel);
+ border:1px solid var(--border);border-radius:20px;padding:30px}
+.logo{font-size:28px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+input{width:100%;padding:14px;margin:8px 0;background:#091326;
+ color:white;border:1px solid var(--border);border-radius:10px;outline:none}
+input:focus{border-color:var(--blue)}
+.btn{border:0;border-radius:10px;padding:12px 17px;
+ background:var(--blue);color:white;font-weight:700}
+.btn.full{width:100%;margin-top:12px}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;
+ background:#0B1425;border-right:1px solid var(--border);
+ padding:24px 15px;z-index:10;overflow:auto}
+.brand{padding:5px 12px 32px}
+.navlabel{font-size:10px;color:#7286A5;letter-spacing:1.5px;
+ margin:22px 12px 10px}
+.nav{width:100%;display:flex;align-items:center;gap:13px;
+ padding:13px 14px;background:transparent;border:0;
+ color:#A7B8D1;border-radius:10px;text-align:left;margin:3px 0}
+.nav:hover,.nav.active{background:#172B48;color:white}
+.nav.active{border-left:3px solid var(--blue)}
+.ico{font-size:19px;width:22px;text-align:center}
+.main{margin-left:250px;padding:24px 32px}
+.wrap{max-width:1200px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;
+ border-bottom:1px solid var(--border);padding-bottom:18px;gap:12px}
+.user{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;
+ background:#1C4779;display:grid;place-items:center;
+ overflow:hidden;font-weight:bold}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:27px;margin:30px 0 7px}
+h2{font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:14px;margin:22px 0}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:20px;min-width:0}
+.card .symbol{font-size:22px;color:#66A9FF}
+.card small{display:block;color:var(--muted);margin-top:12px}
+.big{font-size:29px;font-weight:800;margin-top:12px;
+ overflow-wrap:anywhere}
+.hero{background:linear-gradient(115deg,#142E53,#101B30);
+ border:1px solid #294A76;border-radius:17px;padding:26px;
+ margin-top:24px}
+.hero h2{font-size:25px;margin:0 0 8px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.progress{height:9px;border-radius:20px;background:#263751;
+ overflow:hidden;margin:12px 0}
+.progress div{height:100%;width:0;background:var(--blue);
+ border-radius:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pill{font-size:11px;padding:6px 10px;border-radius:30px;
+ background:#172B46;color:#8EBFFF}
+.status{color:var(--green);font-size:13px}
+.video{display:flex;justify-content:space-between;gap:12px;
+ padding:15px 0;border-bottom:1px solid var(--border)}
+.video:last-child{border:0}
+.video-title{font-weight:700;overflow-wrap:anywhere}
+.notice{background:#13223A;border:1px solid #2B4568;
+ color:#B9CBE3;border-radius:12px;padding:15px;
+ font-size:13px;line-height:1.7;margin-top:18px}
+.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.tablehead{color:var(--muted);font-size:12px}
+.section-title{margin:28px 0 15px}
+#toast{position:fixed;bottom:20px;right:20px;background:#1C3556;
+ padding:14px 18px;border-radius:10px;display:none;
+ z-index:30;max-width:90%;font-size:13px}
+@media(max-width:950px){
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+ .sidebar{width:68px;padding:18px 7px}
+ .brand{padding:8px 0 25px;text-align:center}
+ .brand .logo{font-size:12px}
+ .nav{justify-content:center;padding:14px 3px;font-size:0}
+ .ico{font-size:20px}
+ .navlabel{display:none}
+ .main{margin-left:68px;padding:17px 13px}
+ .split{grid-template-columns:1fr}
+}
+@media(max-width:430px){
+ .cards{grid-template-columns:1fr 1fr;gap:9px}
+ .card{padding:14px}
+ .big{font-size:23px}
+ h1{font-size:23px}
+ .hero{padding:19px}
+}
+</style>
+</head>
+<body>
+
+<div id="auth">
+ <div class="authbox">
+  <div class="logo">FAME<span>DTD</span></div>
+  <h2>Creator Studio Login</h2>
+  <p class="muted">Sign in using your existing FAMEWEB account.</p>
+  <input id="email" type="email" placeholder="FAMEWEB email">
+  <input id="password" type="password" placeholder="Password">
+  <button class="btn full" id="loginBtn" onclick="login()">Login to FAMEDTD →</button>
+  <p id="authMsg" class="muted"></p>
+  <div class="notice">New creator? Create your account on FAMEWEB first, then use the same credentials here.</div>
+ </div>
+</div>
+
+<div id="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="logo">FAME<span>DTD</span></div></div>
+  <div class="navlabel">WORKSPACE</div>
+  <button class="nav active" onclick="go('dashboard',this)"><span class="ico">▦</span>Dashboard</button>
+  <button class="nav" onclick="go('videos',this)"><span class="ico">▶</span>My Videos</button>
+  <button class="nav" onclick="go('analytics',this)"><span class="ico">▥</span>Analytics</button>
+  <button class="nav" onclick="go('comments',this)"><span class="ico">▤</span>Comments</button>
+  <div class="navlabel">EARNINGS</div>
+  <button class="nav" onclick="go('monetization',this)"><span class="ico">✧</span>Monetization</button>
+  <button class="nav" onclick="go('wallet',this)"><span class="ico">₹</span>Wallet</button>
+  <div class="navlabel">ACCOUNT</div>
+  <button class="nav" onclick="go('profile',this)"><span class="ico">♙</span>My Profile</button>
+  <button class="nav" onclick="logout()"><span class="ico">↪</span>Logout</button>
+ </aside>
+
+ <main class="main">
+ <div class="wrap">
+  <header class="topbar">
+   <div>
+    <div class="logo" style="font-size:18px">FAME<span>DTD</span></div>
+    <div class="muted">Creator Control Center</div>
+   </div>
+   <div class="user">
+    <div style="text-align:right">
+     <strong id="topName">Creator</strong>
+     <div class="muted">FAMEWEB Creator</div>
+    </div>
+    <div class="avatar" id="topAvatar">F</div>
+   </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="dashboard">
+   <h1>Dashboard</h1>
+   <p class="muted">Your channel performance at a glance.</p>
+   <div class="hero">
+    <div class="pill">CREATOR OVERVIEW</div>
+    <h2 id="hello">Welcome, Creator 👋</h2>
+    <p class="muted">Manage your FAMEWEB channel from one place.</p>
+    <div class="status" id="dbStatus">Connecting...</div>
+   </div>
+   <div class="cards">
+    <div class="card"><div class="symbol">▶</div><small>Total Videos</small><div class="big" id="videosTotal">—</div></div>
+    <div class="card"><div class="symbol">♙</div><small>Followers</small><div class="big" id="followersTotal">—</div></div>
+    <div class="card"><div class="symbol">♡</div><small>Total Likes</small><div class="big" id="likesTotal">—</div></div>
+    <div class="card"><div class="symbol">◉</div><small>Verified Views</small><div class="big">—</div></div>
+   </div>
+   <div class="split">
+    <div class="card">
+     <div class="row"><strong>Latest videos</strong><span class="pill">FAMEWEB</span></div>
+     <div id="latestVideos" class="muted" style="margin-top:15px">Loading...</div>
+    </div>
+    <div class="card">
+     <div class="row"><strong>Monetization progress</strong><span class="pill">PARTNER PROGRAM</span></div>
+     <p class="muted">Followers requirement</p>
+     <div class="row"><strong id="followerProgress">— / 1,000</strong></div>
+     <div class="progress"><div id="followerBar"></div></div>
+     <p class="muted">Eligible views requirement</p>
+     <strong>Not yet verified / 7,00,000</strong>
+     <div class="progress"><div></div></div>
+     <button class="btn full" onclick="go('monetization',document.querySelectorAll('.nav')[4])">Open Monetization</button>
+    </div>
+   </div>
+   <div class="notice" id="warnings">Checking your account data...</div>
+  </section>
+
+  <!-- VIDEOS -->
+  <section class="page" id="videos">
+   <h1>My Videos</h1>
+   <p class="muted">Videos uploaded to your FAMEWEB account.</p>
+   <div class="row section-title">
+    <strong>Your content library</strong>
+    <button class="btn secondary" onclick="loadVideos()">↻ Refresh</button>
+   </div>
+   <div class="card" id="videoList">Loading videos...</div>
+   <div class="notice">Upload and editing features will be connected after verifying your FAMEWEB storage bucket and upload policies.</div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section class="page" id="analytics">
+   <h1>Analytics</h1>
+   <p class="muted">Understand your audience and content performance.</p>
+   <div class="cards">
+    <div class="card"><div class="symbol">▶</div><small>Total videos</small><div class="big" id="anVideos">—</div></div>
+    <div class="card"><div class="symbol">♙</div><small>Followers</small><div class="big" id="anFollowers">—</div></div>
+    <div class="card"><div class="symbol">♡</div><small>Likes</small><div class="big" id="anLikes">—</div></div>
+    <div class="card"><div class="symbol">◉</div><small>Views</small><div class="big">Not tracked</div></div>
+   </div>
+   <div class="notice">Views and watch time require a genuine server-verified view tracking system. We will not invent analytics numbers.</div>
+  </section>
+
+  <!-- COMMENTS -->
+  <section class="page" id="comments">
+   <h1>Comments</h1>
+   <div class="card">
+    <div class="symbol">▤</div>
+    <h2>Comment management</h2>
+    <p class="muted">Your FAMEWEB comments table exists. We need its exact column names and RLS permissions before enabling replies, deletion and moderation.</p>
+   </div>
+  </section>
+
+  <!-- MONETIZATION -->
+  <section class="page" id="monetization">
+   <h1>Monetization Center</h1>
+   <p class="muted">FAMEWEB Partner Program</p>
+   <div class="hero">
+    <div class="pill">CREATOR PARTNER PROGRAM</div>
+    <h2>Turn your creativity into earnings.</h2>
+    <p class="muted">Meet both program requirements to become eligible.</p>
+   </div>
+   <div class="cards">
+    <div class="card"><div class="symbol">♙</div><small>Follower target</small><div class="big">1,000</div><p class="muted" id="monFollowers">Current: checking...</p><div class="progress"><div id="monFollowerBar"></div></div></div>
+    <div class="card"><div class="symbol">◉</div><small>Eligible views target</small><div class="big">7,00,000</div><p class="muted">Current: Not verified</p><div class="progress"></div></div>
+   </div>
+   <div class="split">
+    <div class="card">
+     <h2>Ads Revenue</h2>
+     <p class="muted">Earn a share from eligible advertisements served on your content.</p>
+     <span class="pill">AD REVENUE PROGRAM</span>
+    </div>
+    <div class="card">
+     <h2>Creator Bonus</h2>
+     <p class="muted">Additional bonuses based on eligible creator performance and program rules.</p>
+     <span class="pill">CREATOR REWARDS</span>
+    </div>
+   </div>
+   <div class="notice">
+    <strong>Automatic approval rules</strong><br>
+    The intended process is automatic eligibility checking and activation when both targets are met and verified. Actual activation is not enabled until secure server-side view verification, anti-fraud checks and payment rules are configured.
+   </div>
+   <div class="card" style="margin-top:18px">
+    <div class="row"><strong>Application status</strong><span class="pill">Setup pending</span></div>
+    <p class="muted">Your monetization application and approval status will appear here after backend setup.</p>
+   </div>
+  </section>
+
+  <!-- WALLET -->
+  <section class="page" id="wallet">
+   <h1>Creator Wallet</h1>
+   <p class="muted">Your FAMEWEB earnings and payments.</p>
+   <div class="card">
+    <div class="symbol">₹</div>
+    <small>Available balance</small>
+    <div class="big">₹ —</div>
+    <p class="muted">Wallet not connected yet.</p>
+   </div>
+   <div class="split" style="margin-top:15px">
+    <div class="card"><strong>Ad Revenue</strong><p class="muted">Pending backend integration</p></div>
+    <div class="card"><strong>Creator Bonus</strong><p class="muted">Pending backend integration</p></div>
+   </div>
+   <div class="notice">No earnings or payouts will be displayed until real wallet transactions are connected.</div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="page" id="profile">
+   <h1>My Profile</h1>
+   <div class="card">
+    <div class="avatar" id="profileAvatar" style="width:65px;height:65px">F</div>
+    <h2 id="profileName">Creator</h2>
+    <p class="muted" id="profileEmail"></p>
+    <p class="muted" id="profileUsername"></p>
+    <p class="muted">Your profile is loaded from the FAMEWEB profiles table.</p>
+   </div>
+  </section>
+ </div>
+ </main>
+</div>
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL="https://iucfbaedwkoafklwrdwt.supabase.co";
+const SUPABASE_KEY="sb_publishable_iQph8YKaQh7naUmv7m1_gw_bJuwzJKC";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+// Your supplied database table names:
+const VIDEO_TABLE="video";
+const FOLLOW_TABLE="channel_follows";
+const PROFILE_TABLE="profiles";
+const LIKE_TABLE="likes";
+
+let currentUser=null;
+let profileData=null;
+let videosData=[];
+
+function el(id){return document.getElementById(id)}
+function toast(msg){
+ el("toast").textContent=msg;
+ el("toast").style.display="block";
+ setTimeout(()=>el("toast").style.display="none",3500);
+}
+function go(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ el(id).classList.add("active");
+ document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+}
+function setAuthMessage(msg){el("authMsg").textContent=msg}
+
+async function login(){
+ const email=el("email").value.trim();
+ const password=el("password").value;
+ if(!email||!password)return setAuthMessage("Enter your email and password.");
+ el("loginBtn").disabled=true;
+ setAuthMessage("Signing in...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ el("loginBtn").disabled=false;
+ if(error)return setAuthMessage(error.message);
+ await enterStudio(data.user);
+}
+
+async function enterStudio(user){
+ if(!user)return;
+ currentUser=user;
+ el("auth").style.display="none";
+ el("app").style.display="block";
+ el("profileEmail").textContent=user.email||"";
+ el("topName").textContent=user.email||"Creator";
+ el("hello").textContent="Welcome, "+(user.email?.split("@")[0]||"Creator")+" 👋";
+ await loadProfile();
+ await Promise.all([loadVideos(),loadFollowers(),loadLikes()]);
+}
+
+async function loadProfile(){
+ const {data,error}=await db.from(PROFILE_TABLE)
+ .select("id,username,full_name,avatar_url")
+ .eq("id",currentUser.id).maybeSingle();
+
+ if(error){
+  toast("Profile: "+error.message);
+  return;
+ }
+ profileData=data;
+ if(!data)return;
+ const name=data.full_name||data.username||"Creator";
+ el("topName").textContent=name;
+ el("hello").textContent="Welcome, "+name+" 👋";
+ el("profileName").textContent=name;
+ el("profileUsername").textContent=data.username?"@"+data.username:"";
+ if(data.avatar_url){
+  el("topAvatar").innerHTML='<img src="'+safeURL(data.avatar_url)+'" alt="Avatar">';
+  el("profileAvatar").innerHTML='<img src="'+safeURL(data.avatar_url)+'" alt="Avatar">';
+ }else{
+  el("topAvatar").textContent=name.charAt(0).toUpperCase();
+  el("profileAvatar").textContent=name.charAt(0).toUpperCase();
+ }
+}
+function safeURL(url){
+ try{
+  const u=new URL(url);
+  return ["https:","http:"].includes(u.protocol)?u.href:"";
+ }catch(e){return ""}
+}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+async function loadVideos(){
+ if(!currentUser)return;
+ el("videoList").textContent="Loading...";
+ el("latestVideos").textContent="Loading...";
+ const {data,error}=await db.from(VIDEO_TABLE)
+ .select("id,user_id,title,description,storage_path,is_public,created_at")
+ .eq("user_id",currentUser.id)
+ .order("created_at",{ascending:false})
+ .limit(50);
+
+ if(error){
+  el("videoList").innerHTML='<div class="empty">Video loading error: '+escapeHTML(error.message)+'</div>';
+  el("latestVideos").textContent="Could not load videos.";
+  el("dbStatus").textContent="Login connected. Video table needs checking.";
+  return;
+ }
+ videosData=data||[];
+ el("videosTotal").textContent=videosData.length;
+ el("anVideos").textContent=videosData.length;
+ if(!videosData.length){
+  el("videoList").innerHTML='<div class="empty">No videos found for this account yet.</div>';
+  el("latestVideos").textContent="No uploaded videos yet.";
+ }else{
+  el("videoList").innerHTML=videosData.map(v=>
+   '<div class="video"><div><div class="video-title">'+escapeHTML(v.title||"Untitled video")+'</div><div class="muted">'+(v.is_public?"Public":"Private")+' · '+escapeHTML(v.created_at?new Date(v.created_at).toLocaleDateString():"")+'</div></div><span class="pill">Video</span></div>'
+  ).join("");
+  el("latestVideos").innerHTML=videosData.slice(0,3).map(v=>
+   '<div class="video"><div class="video-title">'+escapeHTML(v.title||"Untitled video")+'</div><span class="pill">'+(v.is_public?"Public":"Private")+'</span></div>'
+  ).join("");
+ }
+ el("dbStatus").textContent="FAMEWEB video data loaded.";
+}
+
+async function loadFollowers(){
+ if(!currentUser)return;
+ // Assumption: following_id is the channel being followed.
+ // Confirm column meaning before using this for monetization.
+ const {count,error}=await db.from(FOLLOW_TABLE)
+ .select("*",{count:"exact",head:true})
+ .eq("following_id",currentUser.id);
+
+ if(error){
+  el("followersTotal").textContent="—";
+  el("anFollowers").textContent="—";
+  el("followerProgress").textContent="Not verified";
+  el("monFollowers").textContent="Unable to verify follower count";
+  toast("Follower count needs column verification.");
+  return;
+ }
+ const n=count??0;
+ el("followersTotal").textContent=n.toLocaleString("en-IN");
+ el("anFollowers").textContent=n.toLocaleString("en-IN");
+ el("followerProgress").textContent=n.toLocaleString("en-IN")+" / 1,000";
+ el("monFollowers").textContent="Current: "+n.toLocaleString("en-IN");
+ const percent=Math.min(100,n/1000*100);
+ el("followerBar").style.width=percent+"%";
+ el("monFollowerBar").style.width=percent+"%";
+}
+
+async function loadLikes(){
+ if(!currentUser)return;
+ const ids=videosData.map(v=>v.id);
+ if(!ids.length){
+  el("likesTotal").textContent="0";
+  el("anLikes").textContent="0";
+  return;
+ }
+ const {count,error}=await db.from(LIKE_TABLE)
+ .select("*",{count:"exact",head:true})
+ .in("video_id",ids);
+ if(error){
+  el("likesTotal").textContent="—";
+  el("anLikes").textContent="—";
+  return;
+ }
+ el("likesTotal").textContent=(count??0).toLocaleString("en-IN");
+ el("anLikes").textContent=(count??0).toLocaleString("en-IN");
+}
+
+async function logout(){
+ const {error}=await db.auth.signOut();
+ if(error)return toast(error.message);
+ currentUser=null;
+ el("app").style.display="none";
+ el("auth").style.display="grid";
+ setAuthMessage("Signed out successfully.");
+}
+
+// Existing login session support
+db.auth.onAuthStateChange((event,session)=>{
+ if(session?.user&&!currentUser){
+  setTimeout(()=>enterStudio(session.user),0);
+ }
+ if(!session&&currentUser){
+  currentUser=null;
+  el("app").style.display="none";
+  el("auth").style.display="grid";
+ }
+});
+
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+ if(error)return setAuthMessage(error.message);
+ if(data.session)await enterStudio(data.session.user);
+})();
+</script>
+</body>
+</html>
