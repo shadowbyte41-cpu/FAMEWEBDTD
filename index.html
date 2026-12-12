@@ -144,6 +144,7 @@ border-radius:10px;
 background:#333
 }
 .loginbox{max-width:430px;margin:55px auto}
+.creator-badge{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;font-size:12px;font-weight:900;color:#fff;background:#087c60;margin-right:8px;border:1px solid #ffffff33}.creator-badge.gold{background:linear-gradient(135deg,#f7d774,#936313);color:#211600}.creator-badge.red{background:linear-gradient(135deg,#ff657c,#a4002b)}.creator-badge.green{background:linear-gradient(135deg,#42e5b0,#087c60)}.creator-badge.blue{background:linear-gradient(135deg,#70b8ff,#1555aa)}.studio-badge-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}.studio-badge-info{display:flex;align-items:center;gap:10px}.studio-badge-info small{display:block;color:var(--muted);margin-top:3px}.badge-check{width:20px;height:20px;accent-color:var(--accent)}
 .status{
 padding:12px;
 background:#242424;
@@ -199,7 +200,8 @@ main{padding:12px}
 <nav>
 <button class="active" data-tab="dashboard">Dashboard</button>
 <button data-tab="analytics">Analytics</button>
-<button data-tab="videos">Content</button>
+<button data-tab="videos">Create</button>
+<button data-tab="badges">Badges</button>
 <button data-tab="customize">Channel Customization</button>
 <button data-tab="monetization">Monetization</button>
 </nav>
@@ -273,8 +275,36 @@ main{padding:12px}
 </div>
 
 <div class="panel">
+<h3>Upload a Short</h3>
+<p class="muted">Upload a vertical MP4/WebM video up to 60 seconds and 50 MB.</p>
+<label>Short title / caption</label>
+<input id="shortTitle" maxlength="100" placeholder="Enter Short title">
+<label>Hashtags</label>
+<input id="shortTags" maxlength="300" placeholder="#gaming #minecraft">
+<label>Visibility</label>
+<select id="shortVisibility"><option value="true">Public</option><option value="false">Private</option></select>
+<label>Video file</label>
+<input id="shortFile" type="file" accept="video/mp4,video/webm">
+<button id="uploadShortBtn">Upload Short</button>
+<p id="shortUploadMsg" class="muted"></p>
+</div>
+<div class="panel">
+<h3>My Shorts</h3>
+<div id="myShorts" class="table-wrap muted">Loading Shorts...</div>
+</div>
+<div class="panel">
 <h3>Your Videos</h3>
 <div id="videoList" class="table-wrap muted">Loading videos...</div>
+</div>
+</section>
+
+<section id="badges" class="tab">
+<h2>Creator Badges</h2>
+<div class="panel">
+<h3>Your awarded badges</h3>
+<p class="muted">Badges are awarded by FAMEWEB. Choose which awarded badges appear next to your name on the public FAMEWEB website.</p>
+<div id="studioBadges" class="muted">Loading badges...</div>
+<p id="studioMessage" class="muted"></p>
 </div>
 </section>
 
@@ -813,6 +843,90 @@ message("uploadMsg","Video record saved successfully!");
 await loadAll();
 };
 
+/* FAMEWEB SHORTS — upload and manage Shorts from Create */
+const shortUrl = s => db.storage.from("shorts").getPublicUrl(s.storage_path).data.publicUrl;
+
+async function loadMyShorts(){
+ const box=$("myShorts"); if(!box||!user)return;
+ box.textContent="Loading Shorts...";
+ const {data,error}=await db.from("fameweb_shorts").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){box.textContent="Shorts loading failed: "+error.message;return;}
+ if(!data?.length){box.textContent="You have not uploaded any Shorts yet.";return;}
+ const table=document.createElement("table");
+ const head=document.createElement("tr");
+ ["Short","Views","Visibility","Status","Actions"].forEach(t=>{const th=document.createElement("th");th.textContent=t;head.appendChild(th);});
+ table.appendChild(head);
+ data.forEach(short=>{
+  const tr=document.createElement("tr");
+  const title=document.createElement("td");
+  const a=document.createElement("a");a.href=shortUrl(short);a.target="_blank";a.rel="noopener";a.textContent=short.title||"Untitled Short";title.appendChild(a);
+  const views=document.createElement("td");views.textContent=fmt(short.views);
+  const vis=document.createElement("td");vis.textContent=short.is_public?"Public":"Private";
+  const status=document.createElement("td");status.textContent=short.status||"published";
+  const actions=document.createElement("td");
+  const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=short.is_public?"Make Private":"Make Public";
+  toggle.onclick=async()=>{toggle.disabled=true;const q=await db.from("fameweb_shorts").update({is_public:!short.is_public}).eq("id",short.id).eq("user_id",user.id);if(q.error)alert(q.error.message);await loadMyShorts();};
+  const del=document.createElement("button");del.className="secondary";del.style.marginLeft="6px";del.textContent="Delete";
+  del.onclick=async()=>{if(!confirm("Delete this Short permanently?"))return;del.disabled=true;const q=await db.from("fameweb_shorts").delete().eq("id",short.id).eq("user_id",user.id);if(q.error){alert(q.error.message);del.disabled=false;return;}const rm=await db.storage.from("shorts").remove([short.storage_path]);if(rm.error)console.warn("Short storage cleanup:",rm.error.message);await loadMyShorts();};
+  actions.append(toggle,del);tr.append(title,views,vis,status,actions);table.appendChild(tr);
+ });
+ box.replaceChildren(table);
+}
+
+async function uploadShort(){
+ const file=$("shortFile").files[0],title=$("shortTitle").value.trim(),hashtags=$("shortTags").value.trim(),is_public=$("shortVisibility").value==="true",out=$("shortUploadMsg"),btn=$("uploadShortBtn");
+ if(!file){out.textContent="Please choose an MP4/WebM video.";return;}
+ if(!["video/mp4","video/webm"].includes(file.type)||file.size>50*1024*1024){out.textContent="Choose MP4/WebM under 50 MB.";return;}
+ btn.disabled=true;out.textContent="Checking video duration...";
+ try{
+  const temp=document.createElement("video");temp.preload="metadata";const objectUrl=URL.createObjectURL(file);
+  const duration=await new Promise((resolve,reject)=>{temp.onloadedmetadata=()=>resolve(temp.duration);temp.onerror=()=>reject(Error("Could not read video metadata."));temp.src=objectUrl;});
+  URL.revokeObjectURL(objectUrl);
+  if(duration>60.5)throw Error("Short must be 60 seconds or less.");
+  out.textContent="Uploading Short...";
+  const path=user.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const up=await db.storage.from("shorts").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error)throw up.error;
+  const ins=await db.from("fameweb_shorts").insert({user_id:user.id,title:title||"Untitled Short",hashtags,storage_path:path,is_public,status:"published"});
+  if(ins.error){await db.storage.from("shorts").remove([path]);throw ins.error;}
+  out.textContent="Short uploaded successfully!";
+  $("shortTitle").value="";$("shortTags").value="";$("shortFile").value="";
+  await loadMyShorts();
+ }catch(e){out.textContent="Upload failed: "+e.message;}
+ finally{btn.disabled=false;}
+}
+$("uploadShortBtn").addEventListener("click",uploadShort);
+
+/* CREATOR BADGES — manage the badges awarded by FAMEWEB */
+const BADGE_META={
+ "Verified":["✓","blue"],"Elite":["◆","gold"],"Selected":["★","red"],"Premium":["✦","gold"],
+ "Star Creator":["★","gold"],"Trending":["↗","green"],"Top Creator":["♛","gold"],
+ "Rising Creator":["↑","green"],"OG Creator":["OG","gold"],"Partner":["✧","blue"],
+ "Supporter":["♥","red"],"Legend":["♛","gold"],"Gamer":["⚔","green"]
+};
+
+async function loadCreatorBadges(){
+ const box=$("studioBadges");if(!box||!user)return;
+ $("studioMessage").textContent="";box.textContent="Loading badges...";
+ try{
+  const {data,error}=await db.from("fameweb_creator_badges").select("id,badge_type,is_applied,awarded_at").eq("user_id",user.id).order("awarded_at",{ascending:false});
+  if(error)throw error;
+  if(!data?.length){box.textContent="You have not received any badges yet. Badges awarded by FAMEWEB will appear here.";return;}
+  box.innerHTML=data.map(b=>{
+   const m=BADGE_META[b.badge_type]||["✦","green"];
+   const date=b.awarded_at?new Date(b.awarded_at).toLocaleDateString():"";
+   return `<label class="studio-badge-row"><span class="studio-badge-info"><span class="creator-badge ${m[1]}" title="${String(b.badge_type||"Badge").replace(/[<>&"]/g,"")}">${m[0]}</span><span><b>${String(b.badge_type||"Badge").replace(/[<>&"]/g,"")}</b><small>Awarded ${date}</small></span></span><input class="badge-check" type="checkbox" data-apply-badge="${String(b.id).replace(/[<>&"]/g,"")}" ${b.is_applied?"checked":""} aria-label="Display badge"></label>`;
+  }).join("");
+  box.querySelectorAll("[data-apply-badge]").forEach(ch=>ch.addEventListener("change",async()=>{
+   ch.disabled=true;
+   const {error}=await db.rpc("fameweb_creator_apply_badge",{p_badge_id:ch.dataset.applyBadge,p_apply:ch.checked});
+   ch.disabled=false;
+   if(error){ch.checked=!ch.checked;$("studioMessage").textContent="Could not update badge: "+error.message;return;}
+   $("studioMessage").textContent=ch.checked?"Badge applied to your public FAMEWEB profile.":"Badge hidden from your public profile.";
+  }));
+ }catch(e){box.textContent="Could not load badges: "+e.message;}
+}
+
 /* LOAD ALL */
 
 async function loadAll(){
@@ -820,6 +934,8 @@ await loadProfile();
 await loadVideos();
 await loadFollowers();
 await loadLikes();
+await loadMyShorts();
+await loadCreatorBadges();
 updateDashboard();
 }
 
