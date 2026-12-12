@@ -390,6 +390,7 @@ let user = null;
 let videos = [];
 let followerCount = 0;
 let likeCount = 0;
+let shortViewsTotal = 0;
 
 const $ = id => document.getElementById(id);
 
@@ -767,7 +768,7 @@ function updateDashboard(){
 
 const views = videos.reduce(
 (sum,v)=>sum+Number(v.views || 0),0
-);
+) + shortViewsTotal;
 
 $("totalViews").textContent = fmt(views);
 $("totalVideos").textContent = fmt(videos.length);
@@ -850,7 +851,8 @@ async function loadMyShorts(){
  const box=$("myShorts"); if(!box||!user)return;
  box.textContent="Loading Shorts...";
  const {data,error}=await db.from("fameweb_shorts").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
- if(error){box.textContent="Shorts loading failed: "+error.message;return;}
+ if(error){box.textContent="Shorts loading failed: "+error.message;shortViewsTotal=0;return;}
+ shortViewsTotal=(data||[]).reduce((sum,short)=>sum+Number(short.views||0),0);
  if(!data?.length){box.textContent="You have not uploaded any Shorts yet.";return;}
  const table=document.createElement("table");
  const head=document.createElement("tr");
